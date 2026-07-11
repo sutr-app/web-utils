@@ -472,7 +472,7 @@ pub trait WebScraper: UseWebDriver + Send + Sync {
             tracing::warn!("error in scraping title: {:?}", &e);
             WebDriverError::ParseError(format!(
                 "error in scraping page title: {:?}, err: {:?}",
-                &u, e
+                u, e
             ))
         })?;
         let title = title_ele.text().await?;

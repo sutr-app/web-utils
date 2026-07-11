@@ -168,10 +168,10 @@ mod test {
         let result = request_to_utf8(url, Some("Request/1.0"), true)
             .await
             .unwrap();
-        println!("==== title: {}", &result.title);
-        println!("=== text: {}", &result.text);
-        println!("=== content: {}", &result.content);
-        println!("=== url: {}", &url);
+        println!("==== title: {}", result.title);
+        println!("=== text: {}", result.text);
+        println!("=== content: {}", result.content);
+        println!("=== url: {}", url);
         assert!(!result.text.is_empty());
     }
 
