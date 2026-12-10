@@ -1,4 +1,6 @@
-pub mod otel_propagation;
+mod otel_propagation;
+#[cfg(test)]
+mod test_support;
 
 use std::time::Duration;
 
@@ -48,7 +50,7 @@ impl ReqwestClient {
 
 #[cfg(test)]
 mod tests {
-    use super::otel_propagation::test_support::*;
+    use super::test_support::*;
     use super::*;
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use tokio::net::TcpListener;
