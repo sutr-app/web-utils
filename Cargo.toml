@@ -45,7 +45,7 @@ serde_json = "1.0"
 serde_with = "3.0"
 strum = "0.28"
 strum_macros = "0.28"
-thirtyfour = { version = "0.37", default-features = false, features = [
+thirtyfour = { version = "0.38", default-features = false, features = [
     "rustls",
 ] }
 tokio = { version = "1", features = ["full"] }
