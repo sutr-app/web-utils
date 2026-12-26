@@ -1,3 +1,5 @@
+mod session_client;
+
 use anyhow::anyhow;
 use async_trait::async_trait;
 use chrono::{DateTime, FixedOffset};
@@ -17,6 +19,7 @@ use thirtyfour::ChromeCapabilities;
 use thirtyfour::prelude::*;
 use thirtyfour::session::http::HttpClient;
 
+use self::session_client::SessionHttpClient;
 use super::reqwest::ReqwestClient;
 
 #[serde_as]
@@ -223,10 +226,11 @@ impl ChromeDriverFactory {
     }
 
     pub async fn create(&self) -> Result<WebDriverWrapper, WebDriverError> {
-        let driver = WebDriver::new(
+        let driver = WebDriver::builder(
             self.config.url.as_deref().unwrap_or(Self::URL),
             self.capabilities.clone(),
         )
+        .client(SessionHttpClient::for_commands()?)
         .await?;
 
         // Log timeout settings for diagnosing flaky WebDriver sessions.
@@ -332,10 +336,11 @@ impl Manager for WebDriverManagerImpl {
                 handle.spawn(async move {
                     // Bound quit time to avoid waiting indefinitely during detach.
                     let quit_result =
-                        tokio::time::timeout(Duration::from_secs(10), driver.quit()).await;
+                        tokio::time::timeout(Duration::from_secs(10), driver.clone().quit()).await;
                     match quit_result {
                         Ok(Ok(())) => {
                             tracing::debug!("WebDriver quit successfully");
+                            return;
                         }
                         Ok(Err(e)) => {
                             tracing::warn!("WebDriver quit failed: {:?}", e);
@@ -344,6 +349,8 @@ impl Manager for WebDriverManagerImpl {
                             tracing::warn!("WebDriver quit timeout after 10 seconds");
                         }
                     }
+                    // Dropping the session tries once more, but blocks its thread meanwhile.
+                    tokio::task::spawn_blocking(move || drop(driver));
                 });
             }
             _ => {
